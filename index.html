@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>С Новым годом!</title>
+<style>
+html,body{margin:0;height:100%;background:#06070d}
+canvas{display:block;width:100%;height:100%;cursor:pointer}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Анимация новогодней ёлки. Нажмите, чтобы начать заново"></canvas>
+<script>
+const GREETING='С Новым годом!'; // '' — без надписи, как в видео
+const cv=document.getElementById('c'),g=cv.getContext('2d'),W=576,H=800,TAU=Math.PI*2;
+let seed=7;const R=(a=0,b=1)=>(seed=seed*16807%2147483647,a+(b-a)*seed/2147483647);
+const sprites={};
+function sprite(col,ch){const k=col+ch;if(!sprites[k]){const s=sprites[k]=document.createElement('canvas');s.width=s.height=24;const x=s.getContext('2d');x.font='bold 22px monospace';x.textAlign='center';x.textBaseline='middle';x.fillStyle=col;x.fillText(ch,12,12)}return sprites[k]}
+const P=[],lights=[];
+const pick=a=>a[R()*a.length|0];
+function add(x,y,z,col,size,cue,ch){P.push({x,y,z,s:sprite(col,ch||pick('vY*+x/\\|')),size,cue,dx:R(-60,60),dy:R(20,90),X:0,Y:0,D:0,a:0})}
+// ветки
+const greens=['#1f6b4a','#2c8a5c','#3aa56c','#55bd80','#17503c'];
+for(let t=0;t<30;t++){const h=t/30,n=Math.round(15-8*h);
+ for(let b=0;b<n;b++){const a=b/n*TAU+t*2.4+R(-.2,.2),L=185*(1-h)**.85+14,y=70+h*430+R(-8,8),col=pick(greens);
+  for(let i=0;i<L/3.2;i++){const u=i*3.2/L,w=(1-u)*15+4;
+   for(let j=0;j<3;j++){const q=a+R(-w,w)/(L*u+25),r=L*u;
+    add(Math.cos(q)*r,y-u*26+u*u*14+R(-5,5),Math.sin(q)*r,R()<.15?'#8fdcab':col,R(7,11),1.5+h*5+u)}}}}
+// ствол
+for(let i=0;i<300;i++){const y=R(20,515);add(R(-4,4),y,R(-4,4),'#8a4a2a',11,1+y/100,'#')}
+const radius=y=>185*(1-(y-70)/430)**.85+14;
+// гирлянда
+for(let i=0;i<700;i++){const u=i/700,y=90+u*400+Math.sin(u*90)*4,a=u*TAU*7,r=radius(y)*.93;
+ add(Math.cos(a)*r,y,Math.sin(a)*r,'#c9a24a',6,7+u*3,'~');
+ if(i%6==0)lights.push({x:Math.cos(a)*r,y:y-3,z:Math.sin(a)*r,cue:7+u*3,ph:R(0,TAU)})}
+// шары
+const balls=[['#8e1620','#d92b36','#ff8a80'],['#9a6a12','#e0a526','#ffe38a'],['#7d8796','#c3ccd8','#ffffff']];
+for(let k=0;k<58;k++){const u=k/58,y=85+u*370+R(-10,10),a=k*2.399,r=radius(y)*.98,c=balls[k%3],s=11-u*4;
+ for(let i=0;i<90;i++){const v=1-2*(i+.5)/90,q=Math.sqrt(1-v*v),f=i*2.399,nx=Math.cos(f)*q,nz=Math.sin(f)*q;
+  add(Math.cos(a)*r+nx*s,y+v*s,Math.sin(a)*r+nz*s,c[v>.55&&nx<0?2:v<-.3?0:1],5.5,9+R(0,.2)+u*4,'●')}}
+// подарки
+[[-125,70,52,50,0],[-55,135,62,44,1],[60,120,44,38,2],[130,50,54,56,0],[95,-100,50,46,1],[-90,-110,46,52,2],[10,-150,56,40,0]].forEach(([cx,cz,w,h,c],k)=>{
+ const col=['#b3202c','#cdb98a','#1f7a55'][c],rib=c==1?'#b3202c':'#e5b84a',cue=12.5+k*.4;
+ for(let i=0;i<650;i++){let u=R(-1,1),v=R(-1,1),f=i%5,x=u,y=v,z=v;
+  if(f==0){y=1}else if(f<3){x=f==1?1:-1;z=u}else{z=f==3?1:-1}
+  const band=f==0?Math.abs(x)<.16||Math.abs(z)<.16:Math.abs(f<3?z:x)<.16;
+  add(cx+x*w/2,(y+1)*h/2,cz+z*w/2,band?rib:col,6.5,cue+R(0,.3),'■')}
+ for(let i=0;i<60;i++){const t=i/60*TAU;add(cx+Math.sin(t)*16,h+Math.abs(Math.sin(t*2))*10,cz+Math.sin(t*2)*6,rib,6,cue+.4,'●')}});
+// звезда
+for(let i=0;i<800;i++){const k=R()*10|0,pt=j=>{const a=j*Math.PI/5,r=j%2?15:38;return[Math.sin(a)*r,Math.cos(a)*r]},A=pt(k),B=pt(k+1),m=Math.sqrt(R()),n=R();
+ add((A[0]*(1-n)+B[0]*n)*m,535+(A[1]*(1-n)+B[1]*n)*m,R(-4,4),pick(['#c98a1e','#f0b93c','#ffe08a']),6,15+R(0,1),'*')}
+// земля и снег
+for(let i=0;i<1600;i++){const a=R(0,TAU),r=Math.sqrt(R())*260;add(Math.cos(a)*r,R(-6,2),Math.sin(a)*r,pick(['#3b4763','#56637f','#2a3248']),6,.5+r/200,'.')}
+const snow=Array.from({length:130},()=>[R(0,W),R(0,H),R(.8,2.4),R(8,25)]);
+const forest=Array.from({length:70},(_,i)=>[R(-20,W+20),i<35?500:560,R(90,220)*(i<35?1:.8),i<35?'#171c33':'#101526']);
+function glow(x,y,r,col,a){const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,col);q.addColorStop(1,'transparent');g.globalAlpha=a;g.fillStyle=q;g.fillRect(x-r,y-r,2*r,2*r)}
+const ease=v=>v<0?0:v>1?1:1-(1-v)**3;
+let start=null;cv.onclick=()=>start=null;
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(now){
+ if(start===null)start=now;
+ const T=(now-start)/1000+(calm?20:0),d=devicePixelRatio||1,cw=cv.clientWidth,ch=cv.clientHeight;
+ if(cv.width!=cw*d||cv.height!=ch*d){cv.width=cw*d;cv.height=ch*d}
+ g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.fillStyle='#06070d';g.fillRect(0,0,cv.width,cv.height);
+ const k=Math.min(cw/W,ch/H)*d;g.setTransform(k,0,0,k,(cv.width-W*k)/2,(cv.height-H*k)/2);
+ g.save();g.beginPath();g.rect(0,0,W,H);g.clip();
+ const bg=ease(T/5);
+ g.globalAlpha=bg;const sky=g.createLinearGradient(0,0,0,H);
+ sky.addColorStop(0,'#141a30');sky.addColorStop(.5,'#2b2b52');sky.addColorStop(.72,'#2a3450');sky.addColorStop(1,'#10141f');
+ g.fillStyle=sky;g.fillRect(0,0,W,H);
+ for(const[x,y,h,c]of forest){g.fillStyle=c;g.beginPath();for(let i=0;i<6;i++){const t=y-h+i*h/7,w=h*(.05+i*.028);g.moveTo(x,t);g.lineTo(x+w,t+h/4);g.lineTo(x-w,t+h/4)}g.fill()}
+ glow(30,110,28,'#dfe8ff',bg*.8);glow(288,690,270,'#7a4a20',ease(T/2)*.35);
+ const rot=T*.22,co=Math.cos(rot),si=Math.sin(rot),zoom=1.12-.12*ease(T/14);
+ const proj=(x,y,z,o)=>{const X=x*co-z*si,Z=x*si+z*co,f=900/(900-Z)*zoom;o.X=288+X*f;o.Y=690-(y-Z*.22)*f*1.04;o.D=Z;o.f=f;return o};
+ for(const p of P){const e=ease((T-p.cue)/1.4);p.a=e;if(e){proj(p.x+p.dx*(1-e),p.y-p.dy*(1-e),p.z,p)}}
+ P.sort((a,b)=>a.D-b.D);
+ for(const p of P){if(!p.a)continue;const s=p.size*p.f*1.15;g.globalAlpha=p.a*(.7+.3*Math.max(0,Math.min(1,(p.D+120)/240)));g.drawImage(p.s,p.X-s/2,p.Y-s/2,s,s)}
+ g.globalCompositeOperation='lighter';const o={};
+ for(const l of lights){if(T<l.cue)continue;proj(l.x,l.y,l.z,o);const a=(o.D>-30?.85:.2)*(.65+.35*Math.sin(T*3+l.ph));glow(o.X,o.Y,9,'#ffb52e',a);glow(o.X,o.Y,3,'#fff6c8',a)}
+ if(T>15){proj(0,535,0,o);glow(o.X,o.Y,75,'#a8701c',ease(T-15)*(.6+.15*Math.sin(T*2)))}
+ g.globalCompositeOperation='source-over';
+ g.fillStyle='#dfe6ff';for(const[x,y,r,v]of snow){g.globalAlpha=bg*.55;g.beginPath();g.arc(x+Math.sin(T+y)*8,(y+T*v)%H,r,0,TAU);g.fill()}
+ if(GREETING&&T>17){g.globalAlpha=ease((T-17)/2);g.font='italic 46px Georgia,serif';g.textAlign='center';g.fillStyle='#ffe3a0';g.shadowColor='#e0a526';g.shadowBlur=18;g.fillText(GREETING,288,765,540);g.shadowBlur=0}
+ g.restore();requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
